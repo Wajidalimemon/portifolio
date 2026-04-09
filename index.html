@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Wajid Ali Memon | Interactive Portfolio</title>
+  <!-- Bootstrap 5 CSS + Icons + Google Fonts -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;600;700;800&display=swap" rel="stylesheet">
+  <!-- AOS Library for scroll animations -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0f1c;
+      color: #eef5ff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated graphical background canvas */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      display: block;
+    }
+
+    /* Sparkles overlay canvas */
+    #sparkles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* gradient overlay for readability */
+    .overlay-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 30%, rgba(10,15,28,0.6), rgba(2,5,15,0.85));
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111827;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c084fc;
+      border-radius: 10px;
+    }
+
+    /* glassmorphism card style */
+    .glass-card {
+      background: rgba(20, 30, 45, 0.55);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 25px 40px -12px rgba(0,0,0,0.4);
+      border-color: rgba(192, 132, 252, 0.7);
+    }
+
+    .icon-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(139, 92, 246, 0.25);
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+    }
+
+    .skill-badge {
+      background: rgba(0, 255, 255, 0.1);
+      backdrop-filter: blur(4px);
+      border: 1px solid #c084fc;
+      color: #f0e7ff;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 40px;
+      transition: all 0.2s;
+    }
+    .skill-badge:hover {
+      background: rgba(192, 132, 252, 0.25);
+      transform: scale(1.02);
+    }
+
+    .timeline-item {
+      border-left: 2px solid #a855f7;
+      padding-left: 20px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #c084fc;
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.3);
+    }
+
+    .contact-icon {
+      width: 45px;
+      height: 45px;
+      background: rgba(139, 92, 246, 0.25);
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: all 0.2s;
+    }
+
+    /* Profile image styling - static image frame */
+    .profile-img-container {
+      position: relative;
+      border-radius: 28px;
+      padding: 8px;
+      background: linear-gradient(135deg, rgba(192,132,252,0.4), rgba(139,92,246,0.2));
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(192,132,252,0.6);
+      transition: all 0.3s ease;
+    }
+    .profile-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.2);
+      transition: transform 0.3s ease;
+    }
+    .profile-img:hover {
+      transform: scale(1.02);
+    }
+    .profile-badge {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      border-radius: 30px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid #c084fc;
+    }
+
+    a {
+      text-decoration: none;
+      color: #d9b4ff;
+      transition: 0.2s;
+    }
+    a:hover {
+      color: white;
+    }
+
+    footer {
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 768px) {
+      .glass-card {
+        padding: 1.5rem !important;
+      }
+      .display-4 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="sparkles-canvas"></canvas>
+<div class="overlay-gradient"></div>
+
+<!-- Main Container -->
+<div class="container py-4 py-md-5">
+  <!-- Header / Hero Section with STATIC PROFILE IMAGE on the right side -->
+  <div class="row align-items-center g-4 mb-5" data-aos="fade-up" data-aos-duration="800">
+     <div class="col-lg-4 text-center" data-aos="fade-left" data-aos-duration="800">
+      <div class="glass-card p-4 h-100 d-flex flex-column align-items-center">
+        <div class="profile-img-container w-100">
+          <!-- Static image: you can replace the src with your actual image URL.
+               I'm using a professional developer avatar placeholder. Change 'profile-photo.jpg' to your own image if needed. -->
+          <img id="staticProfileImage" class="profile-img" src="img.jpeg" alt="Wajid Ali Memon">
+          <div class="profile-badge"><i class="fas fa-user-astronaut"></i> Wajid A. Memon</div>
+        </div>
+        <div class="mt-3">
+          <span class="icon-label"><i class="fas fa-star"></i> Portfolio Profile</span>
+        </div>
+        <p class="small mt-2 mb-0 text-center text-light">✨ Full Stack Developer ✨</p>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="glass-card p-4 p-md-5">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+          <span class="icon-label"><i class="fas fa-code"></i> Software Engineer</span>
+          <span class="icon-label"><i class="fas fa-map-marker-alt"></i> Larkana, Sindh, Pakistan</span>
+          <span class="icon-label"><i class="fas fa-phone-alt"></i> 03138148107</span>
+        </div>
+        <h1 class="display-4 fw-bold mb-2" style="background: linear-gradient(135deg, #fff, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent;">Wajid Ali Memon</h1>
+        <p class="lead mb-3">Proficient software developer with expertise in <strong>ASP.NET, ASP.NET Core MVC, Python, Django, React.js, Laravel, Data Science</strong> and modern web technologies.</p>
+        <div class="d-flex flex-wrap gap-3 mt-3">
+          <a href="mailto:wajidalim45@gmail.com" class="btn btn-outline-info rounded-pill px-4"><i class="fas fa-envelope me-2"></i>Email</a>
+          <a href="https://www.linkedin.com/in/wajid-ali-memon-67aa40290"  target="_blank" class="btn btn-outline-primary rounded-pill px-4"><i class="fab fa-linkedin me-2"></i>LinkedIn</a>
+          <a href="#" class="btn btn-outline-light rounded-pill px-4"><i class="fas fa-download me-2"></i>Resume</a>
+        </div>
+      </div>
+    </div>
+    <!-- STATIC PROFILE IMAGE SECTION (no upload, just a nice placeholder image) -->
+   
+  </div>
+
+  <!-- Experience + Education row -->
+  <div class="row g-4 mb-5">
+    <!-- Experience Column -->
+    <div class="col-lg-7" data-aos="fade-right" data-aos-delay="100">
+      <div class="glass-card p-4 p-md-5 h-100">
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <i class="fas fa-briefcase fa-2x" style="color: #c084fc !important;"></i>
+          <h2 class="h3 mb-0 fw-bold">Work Experience</h2>
+        </div>
+        
+        <div class="timeline-item">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h4 class="h5 fw-bold mb-0">IT Archiver</h4>
+            <span class="badge" style="background:#8b5cf6;">Feb 2025 - Present</span>
+          </div>
+          <p class="mb-1"><i class="fas fa-building me-2"></i>High Court of Sindh</p>
+          <p class="small text-light">Larkana District, Sindh, Pakistan</p>
+          <p class="mt-2">Managing digital archiving systems, ensuring data integrity, and implementing secure document workflows using modern IT infrastructure.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h4 class="h5 fw-bold mb-0">Information Technology Specialist</h4>
+            <span class="badge" style="background:#8b5cf6;">July 2023 - Feb 2025 (1 yr 8 mo)</span>
+          </div>
+          <p class="mb-1"><i class="fas fa-chalkboard-user me-2"></i>Classic Academy, Larkana</p>
+          <p>Developed innovative teaching methods, curriculum development in programming (Python, web dev) and fostered dynamic learning. Focus on practical industry insights and student success in modern tech landscape.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h4 class="h5 fw-bold mb-0">Information Technology Teacher</h4>
+            <span class="badge" style="background:#8b5cf6;">Feb 2022 - April 2024 (2 yr 3 mo)</span>
+          </div>
+          <p class="mb-1"><i class="fas fa-school me-2"></i>Aptech, Larkana, Sindh</p>
+          <p>Delivered lectures on software engineering, supervised lab projects, and mentored students in ASP.NET, SQL, front-end technologies and career preparation.</p>
+        </div>
+        <div class="mt-3 small text-info"><i class="fas fa-medal"></i> Proven ability to combine technical expertise with teaching excellence.</div>
+      </div>
+    </div>
+
+    <!-- Education Column -->
+    <div class="col-lg-5" data-aos="fade-left" data-aos-delay="150">
+      <div class="glass-card p-4 p-md-5 h-100">
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <i class="fas fa-graduation-cap fa-2x" style="color:#c084fc !important;"></i>
+          <h2 class="h3 mb-0 fw-bold">Education</h2>
+        </div>
+        <div class="mb-4">
+          <div class="d-flex gap-3 mb-2"><i class="fas fa-university fa-lg mt-1"></i><div><h5 class="fw-bold mb-0">Bachelor's degree, Computer Science</h5><p class="mb-0">Shah Abdul Latif University, Khairpur</p><small class="text-light">Feb 2023 - Feb 2026 (Expected)</small></div></div>
+        </div>
+        <div class="mb-4">
+          <div class="d-flex gap-3 mb-2"><i class="fas fa-laptop-code fa-lg mt-1"></i><div><h5 class="fw-bold mb-0">Advanced Diploma in Software Engineering</h5><p class="mb-0">Aptech (Computer Software Engineering)</p><small class="text-light">Nov 2019 - July 2023</small></div></div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex gap-3"><i class="fas fa-school fa-lg mt-1"></i><div><h5 class="fw-bold mb-0">Intermediate, Computer Science</h5><p>Government Boys Degree College Larkana</p></div></div>
+        </div>
+        <div>
+          <div class="d-flex gap-3"><i class="fas fa-book-open fa-lg mt-1"></i><div><h5 class="fw-bold mb-0">Metric, Computer Science</h5><p>Government Pilot Higher Secondary School Larkana</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional: Top Skills Expanded & Tech Stack -->
+  <div class="row g-4 mb-5">
+    <div class="col-12" data-aos="zoom-in-up" data-aos-delay="200">
+      <div class="glass-card p-4 p-md-5">
+        <div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+          <i class="fas fa-cogs fa-2x" style="color:#c084fc !important;"></i>
+          <h2 class="h3 fw-bold mb-0">Core Competencies & Tech Stack</h2>
+          <span class="icon-label ms-auto"><i class="fas fa-code-branch"></i> Full Stack & Data</span>
+        </div>
+        <div class="row text-center g-3">
+          <div class="col-md-3 col-6"><i class="fab fa-python fa-2x mb-2 d-block"></i> Python/Django</div>
+          <div class="col-md-3 col-6"><i class="fab fa-react fa-2x mb-2 d-block"></i> React.js</div>
+          <div class="col-md-3 col-6"><i class="fas fa-code fa-2x mb-2 d-block"></i> ASP.NET Core</div>
+          <div class="col-md-3 col-6"><i class="fab fa-php fa-2x mb-2 d-block"></i> PHP/Laravel</div>
+          <div class="col-md-3 col-6"><i class="fas fa-database fa-2x mb-2 d-block"></i> SQL Server / MySQL</div>
+          <div class="col-md-3 col-6"><i class="fab fa-js fa-2x mb-2 d-block"></i> JS / jQuery</div>
+          <div class="col-md-3 col-6"><i class="fab fa-bootstrap fa-2x mb-2 d-block"></i> Bootstrap / HTML/CSS</div>
+          <div class="col-md-3 col-6"><i class="fas fa-chart-line fa-2x mb-2 d-block"></i> Data Science</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact & additional info -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-6" data-aos="flip-up" data-aos-delay="250">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <i class="fas fa-address-card fa-2x" style="color:#c084fc;"></i>
+          <h3 class="h5 fw-bold mb-0">Contact & Profiles</h3>
+        </div>
+        <div class="d-flex flex-column gap-3">
+          <div class="d-flex align-items-center gap-3"><div class="contact-icon"><i class="fas fa-mobile-alt"></i></div><div><strong>Mobile:</strong> 03138148107</div></div>
+          <div class="d-flex align-items-center gap-3"><div class="contact-icon"><i class="fas fa-envelope"></i></div><div><strong>Email:</strong> wajidalim45@gmail.com</div></div>
+          <div class="d-flex align-items-center gap-3"><div class="contact-icon"><i class="fab fa-linkedin"></i></div><div><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/wajid-ali-memon-67aa40290" target="_blank">linkedin.com/in/wajid-alimemon</a></div></div>
+          <div class="d-flex align-items-center gap-3"><div class="contact-icon"><i class="fas fa-globe"></i></div><div><strong>Location:</strong> Larkana, Sindh, Pakistan</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6" data-aos="flip-up" data-aos-delay="300">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <i class="fas fa-heart text-danger"></i>
+          <h3 class="h5 fw-bold mb-0">Teaching & Mission</h3>
+        </div>
+        <p>Throughout my career, I have gained extensive experience in curriculum development, classroom management, and technical expertise. My goal is to foster a dynamic learning environment where students thrive and develop practical skills relevant to today's technological landscape.</p>
+        <p class="mb-0 mt-2"><i class="fas fa-quote-left me-2" style="color:#c084fc;"></i>Bringing innovative teaching methods, industry insights, and a commitment to excellence.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-4 mt-2 rounded-4">
+    <p class="mb-0 small">© 2026 Wajid Ali Memon | Made With <i class="fas fa-heart text-danger"></i></p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ once: true, duration: 700 });
+</script>
+
+<!-- Animated Graphical Background + SPARKLES -->
+<script>
+  (function() {
+    // ---- MAIN BACKGROUND CANVAS (flowing lines, particles) ----
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    let lines = [];
+    let mouseX = null, mouseY = null;
+    
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.radius = Math.random() * 3 + 1.5;
+        this.vx = (Math.random() - 0.5) * 0.5;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.alpha = Math.random() * 0.5 + 0.2;
+        this.color = `rgba(168, 85, 247, ${this.alpha})`;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0) this.x = width;
+        if (this.x > width) this.x = 0;
+        if (this.y < 0) this.y = height;
+        if (this.y > height) this.y = 0;
+        if (mouseX !== null && mouseY !== null) {
+          let dx = this.x - mouseX;
+          let dy = this.y - mouseY;
+          let dist = Math.hypot(dx, dy);
+          if (dist < 100) {
+            let angle = Math.atan2(dy, dx);
+            let force = (100 - dist) / 100 * 0.6;
+            this.x += Math.cos(angle) * force;
+            this.y += Math.sin(angle) * force;
+          }
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+    
+    class FlowLine {
+      constructor() {
+        this.points = [];
+        let startX = Math.random() * width;
+        let startY = Math.random() * height;
+        let segments = 22;
+        let angle = Math.random() * Math.PI * 2;
+        let step = 5;
+        for (let i = 0; i <= segments; i++) {
+          let x = startX + Math.cos(angle + (Math.sin(i * 0.4) * 0.9)) * step * i;
+          let y = startY + Math.sin(angle + (Math.cos(i * 0.3) * 0.7)) * step * i;
+          this.points.push({ x, y });
+        }
+        this.opacity = Math.random() * 0.3 + 0.1;
+      }
+      update() {
+        for (let i = 0; i < this.points.length; i++) {
+          this.points[i].x += (Math.random() - 0.5) * 0.7;
+          this.points[i].y += (Math.random() - 0.5) * 0.6;
+          if (this.points[i].x < -50) this.points[i].x = width + 50;
+          if (this.points[i].x > width + 50) this.points[i].x = -50;
+          if (this.points[i].y < -50) this.points[i].y = height + 50;
+          if (this.points[i].y > height + 50) this.points[i].y = -50;
+        }
+      }
+      draw() {
+        if (this.points.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(this.points[0].x, this.points[0].y);
+        for (let i = 1; i < this.points.length; i++) {
+          ctx.lineTo(this.points[i].x, this.points[i].y);
+        }
+        ctx.strokeStyle = `rgba(160, 120, 255, ${this.opacity})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+    
+    function initAnimation() {
+      particles = [];
+      lines = [];
+      const particleCount = Math.min(130, Math.floor(width * height / 7500));
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+      const lineCount = 30;
+      for (let i = 0; i < lineCount; i++) {
+        lines.push(new FlowLine());
+      }
+    }
+    
+    function animateBackground() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      let grad = ctx.createLinearGradient(0, 0, width, height);
+      grad.addColorStop(0, '#050b14');
+      grad.addColorStop(1, '#131a2c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+      
+      for (let line of lines) {
+        line.update();
+        line.draw();
+      }
+      for (let p of particles) {
+        p.update();
+        p.draw();
+      }
+      // connecting lines between close particles
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          let dx = particles[i].x - particles[j].x;
+          let dy = particles[i].y - particles[j].y;
+          let dist = Math.hypot(dx, dy);
+          if (dist < 110) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(168, 85, 247, ${0.12 * (1 - dist / 110)})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateBackground);
+    }
+    
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initAnimation();
+      resizeSparklesCanvas();
+    });
+    
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    });
+    canvas.addEventListener('mouseleave', () => {
+      mouseX = null;
+      mouseY = null;
+    });
+    
+    resizeCanvas();
+    initAnimation();
+    animateBackground();
+    
+    // ---------- SPARKLES CANVAS (twinkling stars) ----------
+    const sparkleCanvas = document.getElementById('sparkles-canvas');
+    const sCtx = sparkleCanvas.getContext('2d');
+    let sparkleWidth, sparkleHeight;
+    let sparklesArray = [];
+    
+    function resizeSparklesCanvas() {
+      sparkleWidth = window.innerWidth;
+      sparkleHeight = window.innerHeight;
+      sparkleCanvas.width = sparkleWidth;
+      sparkleCanvas.height = sparkleHeight;
+      initSparkles();
+    }
+    
+    class Sparkle {
+      constructor() {
+        this.x = Math.random() * sparkleWidth;
+        this.y = Math.random() * sparkleHeight;
+        this.radius = Math.random() * 2.8 + 0.8;
+        this.alpha = Math.random() * 0.7 + 0.2;
+        this.twinkleSpeed = 0.02 + Math.random() * 0.04;
+        this.direction = Math.random() > 0.5 ? 1 : -1;
+        this.baseAlpha = this.alpha;
+      }
+      update() {
+        this.alpha += this.twinkleSpeed * this.direction;
+        if (this.alpha >= 0.9) { this.alpha = 0.9; this.direction = -1; }
+        if (this.alpha <= 0.1) { this.alpha = 0.1; this.direction = 1; }
+      }
+      draw() {
+        sCtx.beginPath();
+        sCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(255, 220, 150, ${this.alpha * 0.9})`;
+        sCtx.fill();
+        sCtx.beginPath();
+        sCtx.arc(this.x, this.y, this.radius * 1.6, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(255, 200, 100, ${this.alpha * 0.3})`;
+        sCtx.fill();
+      }
+    }
+    
+    function initSparkles() {
+      sparklesArray = [];
+      const sparkleCount = Math.min(240, Math.floor(sparkleWidth * sparkleHeight / 4800));
+      for (let i = 0; i < sparkleCount; i++) {
+        sparklesArray.push(new Sparkle());
+      }
+    }
+    
+    function animateSparkles() {
+      if (!sCtx) return;
+      sCtx.clearRect(0, 0, sparkleWidth, sparkleHeight);
+      for (let s of sparklesArray) {
+        s.update();
+        s.draw();
+      }
+      requestAnimationFrame(animateSparkles);
+    }
+    
+    window.addEventListener('resize', () => {
+      resizeSparklesCanvas();
+    });
+    resizeSparklesCanvas();
+    initSparkles();
+    animateSparkles();
+  })();
+</script>
+</body>
+</html>
